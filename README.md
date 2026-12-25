@@ -27,7 +27,7 @@ question -> ask.py -> embed question -> top-3 chunks -> LLM answer (validated JS
 1. Start a local Oracle database:
 
    ```bash
-   docker run -d --name oracle-free -p 1521:1521 -e ORACLE_PASSWORD=<admin-password> gvenzl/oracle-free:slim
+   docker run -d --name oracle-free
    ```
 
 2. Create a virtual environment and install dependencies:
