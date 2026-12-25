@@ -38,7 +38,7 @@ question -> ask.py -> embed question -> top-3 chunks -> LLM answer (validated JS
    pip install -r requirements.txt
    ```
 
-3. Copy `.env.example` to `.env` and fill in the values (database user, passwords, DSN, Gemini API key and model names). `.env` is ignored by Git.
+3. Copy `.env.example` to `.env` and fill in the values (database user, passwords, DSN, etc). `.env` is ignored by Git.
 
 ## Run
 
