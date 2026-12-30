@@ -10,5 +10,13 @@
   {"question": "How long were writes unavailable when db-core-01 failed over?", "doc_id": 58},
   {"question": "Which option must be used when building an index on a table with over 50 million rows?", "doc_id": 108},
   {"question": "What is the largest number of rows allowed per transaction in a data migration?", "doc_id": 112},
-  {"question": "Which columns should the composite index cover to speed up slow reads on the reporting replica?", "doc_id": 152}
+  {"question": "Which columns should the composite index cover to speed up slow reads on the reporting replica?", "doc_id": 152},
+  {"question": "How long do we have to keep old encryption keys around after swapping in new ones for backups?", "doc_id": 7},
+  {"question": "Since the change in October, how many days do production audit logs stay in fast storage?", "doc_id": 95},
+  {"question": "Can anyone, even root admins, delete financial audit records, and how many years must they be kept?", "doc_id": 87},
+  {"question": "After an emergency schema change, which channel should be told within two hours?", "doc_id": 105},
+  {"question": "When does staging get a fresh copy of production data, and what must be checked before QA gets it back?", "doc_id": 107},
+  {"question": "Where does the urgent notice go when the staging restore test fails?", "doc_id": 53},
+  {"question": "Why did the auth service hit its connection limit on Tuesday, and what limit was it raised to?", "doc_id": 56},
+  {"question": "If a replica falls behind during the overnight batch window, how long do we wait for it to catch up before escalating?", "doc_id": 46}
 ]
