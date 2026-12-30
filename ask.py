@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import time
 
 import numpy as np
 from dotenv import load_dotenv
@@ -32,6 +33,20 @@ def retrieve(question, k=TOP_K):
     return [(records[i], float(scores[i])) for i in top]
 
 
+def generate(prompt):
+    for attempt in range(4):
+        try:
+            return client.models.generate_content(
+                model=MODEL,
+                contents=prompt,
+                config={"response_mime_type": "application/json"},
+            )
+        except Exception as e:
+            print(f"  API error (attempt {attempt + 1}): {str(e)[:150]}")
+            time.sleep(15 * (attempt + 1))
+    raise RuntimeError("API failed 4 times")
+
+
 def ask(question):
     hits = retrieve(question)
     context = "\n\n".join(
@@ -45,11 +60,7 @@ def ask(question):
     )
     allowed = {r["doc_id"] for r, _ in hits}
     for attempt in range(3):
-        response = client.models.generate_content(
-            model=MODEL,
-            contents=prompt,
-            config={"response_mime_type": "application/json"},
-        )
+        response = generate(prompt)
         try:
             result = Answer.model_validate_json(response.text)
         except ValidationError as e:
@@ -63,15 +74,16 @@ def ask(question):
     return None, hits
 
 
-question = " ".join(sys.argv[1:]) or input("Question: ")
-result, hits = ask(question)
+if __name__ == "__main__":
+    question = " ".join(sys.argv[1:]) or input("Question: ")
+    result, hits = ask(question)
 
-print("\nRetrieved chunks:")
-for r, score in hits:
-    print(f"  doc {r['doc_id']} (score {score:.3f}): {r['title']}")
+    print("\nRetrieved chunks:")
+    for r, score in hits:
+        print(f"  doc {r['doc_id']} (score {score:.3f}): {r['title']}")
 
-if result:
-    print(f"\nAnswer: {result.answer}")
-    print(f"Sources: {result.sources}")
-else:
-    print("\nCould not get a valid answer.")
+    if result:
+        print(f"\nAnswer: {result.answer}")
+        print(f"Sources: {result.sources}")
+    else:
+        print("\nCould not get a valid answer.")

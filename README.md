@@ -73,6 +73,20 @@ python eval.py                # measure retrieval quality
 - Next: add harder, paraphrased and vague questions, then test a re-ranking step or hybrid (keyword + embedding) search and compare the scores.
 
 
+## Refusal test
+
+`refusal_test.py` asks questions that the documents cannot answer, plus answerable controls, and checks that the system either says "I don't know" (empty sources list) or answers with a correct citation.
+
+| Set | Result |
+|---|---|
+| Unrelated unanswerable questions (6) | 6/6 correctly refused |
+| Near-miss unanswerable questions (5) | 5/5 correctly refused |
+| Answerable controls (3) | 3/3 answered with correct sources |
+
+Near-miss questions ask for a detail that sits close to a document but is not stated in it (for example, a person's name where only the role is given). Transient API errors (503) are retried automatically with backoff.
+
+Limitations: one run, 14 questions. Over-refusal (declining answerable questions) is only checked by the 3 controls.
+
 ## Files
 
 | File | Purpose |
