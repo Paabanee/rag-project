@@ -18,5 +18,755 @@
     "id": 4,
     "title": "Migration notes",
     "body": "Upgrade testing covers parity checks on row counts and key columns."
+  },
+  {
+    "id": 5,
+    "title": "Q1 Production Backup Schedule Update",
+    "body": "Starting March 1st, full PostgreSQL backups for cluster DB-01 will run daily at 02:00 UTC. Incremental snapshots will occur every four hours to ensure minimal data loss risk. Retention is set to 30 days in the primary S3 bucket. Verify completion via the automated Slack alerts by 03:30 UTC."
+  },
+  {
+    "id": 6,
+    "title": "Monthly Restore Drill Protocol",
+    "body": "The database team must execute a full restore drill on the staging environment every second Tuesday. The target backup file must be pulled from Glacier Storage to test retrieval latency. Total restoration time must not exceed 45 minutes for the 500GB dataset. Document any discrepancies in Jira ticket DB-9941."
+  },
+  {
+    "id": 7,
+    "title": "Encryption Key Rotation Steps",
+    "body": "All KMS keys used for encrypting MySQL backups require quarterly rotation per compliance policy. Generate a new AES-256 key in the vault and apply it to the backup job configs. Old keys must remain active for 90 days to allow historical restores. Notify the security lead once rotation succeeds."
+  },
+  {
+    "id": 8,
+    "title": "Handling Corrupted Snapshot Alerts",
+    "body": "If an automated backup verification script flags a checksum mismatch, immediately page the on-call DBA. Do not delete the faulty snapshot until forensic logs are exported to the audit bucket. Trigger an immediate manual backup of the primary replica as a fallback. Update the incident channel within 15 minutes."
+  },
+  {
+    "id": 9,
+    "title": "Orphaned Backup Cleanup Policy",
+    "body": "Storage costs for abandoned test databases have exceeded monthly thresholds. Run the cleanup script located in the infra-ops repo to purge snapshots older than 14 days without tags. Exclude any snapshots tagged with 'retain-permanent' or 'audit-hold'. Review the deletion log generated at /var/log/db_purge.log."
+  },
+  {
+    "id": 10,
+    "title": "Point-in-Time Recovery Configuration",
+    "body": "WAL archiving for the finance database must be configured with a maximum latency of 60 seconds. Test the point-in-time recovery procedure against a specific timestamp during the next maintenance window. The target database must mirror the exact state of production prior to transaction #489201. Report RPO metrics to the engineering director."
+  },
+  {
+    "id": 11,
+    "title": "Cross-Region Replication Failover Test",
+    "body": "Quarterly disaster recovery testing requires promoting the secondary AWS us-west-2 replica to primary. Initiate the failover sequence at 01:00 UTC on Sunday to avoid user disruption. DNS propagation must complete within 5 minutes of promotion. Roll back to the original primary once integrity checks pass."
+  },
+  {
+    "id": 12,
+    "title": "Backup Bandwidth Throttling Rules",
+    "body": "To prevent production latency spikes, database backups must throttle network throughput to 150 Mbps during peak business hours (08:00 to 20:00 local time). Unrestricted bandwidth is permitted only during the maintenance window from midnight to 04:00. Update the rsync configuration limits on all database nodes accordingly."
+  },
+  {
+    "id": 13,
+    "title": "Access Audit for Backup Buckets",
+    "body": "Security compliance requires a monthly review of IAM roles permitted to access S3 backup buckets. Revoke any temporary credentials that have exceeded their 72-hour validity window. Ensure that only the database automation service account retains write permissions. Submit the signed audit report to compliance by Friday afternoon."
+  },
+  {
+    "id": 14,
+    "title": "Decommissioning Legacy Database Backups",
+    "body": "Before decommissioning the Oracle cluster on legacy-db-03, verify that three independent full backups exist. Export the final transactional schema to Parquet format for long-term data archiving in cold storage. Verify checksum integrity before powering down the physical server rack. Close out project tracking task LD-102."
+  },
+  {
+    "id": 15,
+    "title": "Production Read-Only Access Request",
+    "body": "Submit tickets for production read-only access via Jira under the DBA queue. Include your manager's written approval and state the specific database name. Approvals take up to 24 hours on weekdays. Temporary credentials expire automatically after 7 days of inactivity."
+  },
+  {
+    "id": 16,
+    "title": "Emergency DDL Execution Policy",
+    "body": "For urgent production incidents, page the on-call DBA via PagerDuty for emergency DDL approval. You must open a post-incident review ticket within 2 hours of completion. Direct schema changes without an active incident ticket will trigger an automatic security audit."
+  },
+  {
+    "id": 17,
+    "title": "Staging Environment Provisioning",
+    "body": "Developers can self-provision staging access by logging into the internal portal with SSO. Access is restricted to non-sensitive schemas and limited to 5 concurrent connections per user. Sessions idle for more than 60 minutes are terminated to conserve resources."
+  },
+  {
+    "id": 18,
+    "title": "Quarterly Access Audit Procedure",
+    "body": "All data owners must review their team's database permissions during the first week of every quarter. Revoke stale accounts immediately via the IAM dashboard to maintain compliance. Unverified access roles will be disabled automatically on the 10th of the month."
+  },
+  {
+    "id": 19,
+    "title": "PII Data Masking Exemption",
+    "body": "Requests to view unmasked PII require VP-level sign-off and completion of annual privacy training. Submit the signed security form to the database team via email for manual role assignment. Exemptions are valid for 30 days only and apply strictly to database instance db-prod-04."
+  },
+  {
+    "id": 20,
+    "title": "Contractor Database Onboarding",
+    "body": "External contractors need a verified background check before receiving database credentials. Submit the vendor clearance ticket 48 hours prior to their start date. Accounts are restricted to a dedicated jump host and require hardware token multi-factor authentication."
+  },
+  {
+    "id": 21,
+    "title": "Service Account Password Rotation",
+    "body": "Application service accounts must use automated vault secrets instead of hardcoded database passwords. Rotate all service account credentials every 90 days during the designated maintenance window on Sundays at 2 AM UTC. Notify the monitoring team before initiating manual resets."
+  },
+  {
+    "id": 22,
+    "title": "Data Export and Download Limits",
+    "body": "Exporting more than 10,000 rows from production requires a pre-approved data transfer ticket. Use the secure internal transfer tool rather than local CSV downloads to prevent data leakage. Flagged bulk queries will trigger an immediate alert to the security operations center."
+  },
+  {
+    "id": 23,
+    "title": "Decommissioning Expired Accounts",
+    "body": "User accounts with no database login activity for 45 days are flagged for automated deletion. The identity management system sends a 7-day warning email before revoking credentials. To restore access after termination, users must submit a fresh approval workflow."
+  },
+  {
+    "id": 24,
+    "title": "Load Testing Environment Access",
+    "body": "Performance testing teams can request load-testing database access through the capacity planning board. Approvals are contingent on scheduling the test during off-peak hours between midnight and 4 AM. Exceeding the agreed query concurrency limit will result in process termination."
+  },
+  {
+    "id": 25,
+    "title": "Batch Load 01: Pre-Check Procedures",
+    "body": "Before initiating the 02:00 UTC batch window, engineers must verify that the staging tablespace has at least 150GB of free allocation. Run the storage check script located in `/opt/db/scripts/check_space.sh` and review the output for any warning flags. If disk usage exceeds 85%, pause the queue and notify the lead DBA immediately. Do not bypass this check under any circumstances."
+  },
+  {
+    "id": 26,
+    "title": "Batch Load 02: Connection Pool Drain",
+    "body": "At 01:45 UTC, initiate the graceful drain of the application connection pool to prevent mid-load deadlocks. Execute `pg_ctl reload` on the primary cluster node and wait for active sessions to drop below five. Any lingering idle transactions older than 10 minutes must be forcibly terminated using `pg_terminate_backend()`. Verify the connection count via Grafana before proceeding."
+  },
+  {
+    "id": 27,
+    "title": "Batch Load 03: Extract Phase Execution",
+    "body": "The daily transactional extract begins promptly at 02:15 UTC via our custom ETL pipeline. Pull data from the legacy MySQL replicas using parallel streams capped at 8 threads to avoid saturating network bandwidth. Temporary CSV files are written to `/data/staging/raw/` with a strict retention limit of 24 hours. Report any drop in transfer speeds below 45 MB/s to the infrastructure team."
+  },
+  {
+    "id": 28,
+    "title": "Batch Load 04: Transformation and Validation",
+    "body": "Once extraction completes, the transformation job normalizes currency formats and masks PII fields in the staging schema. If the error logging table accumulates more than 500 rows of rejected records, the job will automatically abort. Review the rejection log at `/var/log/etl/transform_err.log` to identify corrupted source payloads. Manual overrides require sign-off from the data governance lead."
+  },
+  {
+    "id": 29,
+    "title": "Batch Load 05: Dimension Table Upserts",
+    "body": "Load dimension tables into the enterprise data warehouse starting with `dim_customer` and `dim_product`. Use a bulk MERGE statement with a batch size of 50,000 rows to minimize lock contention on target indexes. Monitor the tempdb utilization metric closely during this phase, as heavy sorting can exhaust allocated disk space. Ensure all constraints remain enabled during the process."
+  },
+  {
+    "id": 30,
+    "title": "Batch Load 06: Fact Table Partition Swapping",
+    "body": "Fact table ingestion utilizes partition swapping to minimize downtime for the reporting layer. Create a new staging partition table, populate it with daily metrics, and execute the atomic rename command at 04:00 UTC. Drop the oldest historical partition that falls outside our rolling 730-day retention policy. Verify partition boundaries using the metadata catalog query provided in the runbook."
+  },
+  {
+    "id": 31,
+    "title": "Batch Load 07: Index Maintenance and Analyze",
+    "body": "Following the data load, execute `ANALYZE VERBOSE` on all modified tables to update query planner statistics. Fragmented indexes exceeding 30% logical fragmentation must be rebuilt online using `ALTER INDEX REBUILD`. This step must conclude by 05:30 UTC to prevent interference with morning analytics workloads. Check the execution log for any timeout warnings."
+  },
+  {
+    "id": 32,
+    "title": "Batch Load 08: Replication Lag Check",
+    "body": "Verify that read replicas have caught up with the primary database after the heavy write operations. Query `pg_stat_replication` to ensure the byte lag is under 10MB across all three regional read-only endpoints. If replication delay exceeds 5 minutes, throttle the downstream analytics queries until sync completes. Document any lag spikes in the morning shift handover notes."
+  },
+  {
+    "id": 33,
+    "title": "Batch Load 09: Post-Load Smoke Testing",
+    "body": "Run the automated smoke test suite against the reporting database at 05:45 UTC. The script executes ten standard executive queries to validate row counts and key financial totals against yesterday's baseline. Any variance greater than 0.01% triggers an immediate pager alert to the on-call engineer. Do not release the database to users until all tests pass."
+  },
+  {
+    "id": 34,
+    "title": "Batch Load 10: Failure Recovery and Rollback",
+    "body": "If the batch load fails midway due to a critical system error, initiate the rollback protocol immediately. Restore the affected tables from the pre-load snapshot taken at 01:50 UTC using the recovery script `bin/emergency_rollback.py`. Notify stakeholders via the #db-alerts Slack channel with the exact error code and failure timestamp. A mandatory post-mortem meeting will be scheduled within 24 hours."
+  },
+  {
+    "id": 35,
+    "title": "PostgreSQL 14 Upgrade Plan",
+    "body": "We are upgrading the core analytics cluster to PostgreSQL 14 this Saturday at 02:00 UTC. The maintenance window is strictly limited to 90 minutes. Step 1 involves taking a full snapshot. Step 2 runs the pg_upgrade utility with link mode. Please halt all non-essential ETL jobs by midnight."
+  },
+  {
+    "id": 36,
+    "title": "Redis Cluster Resharding",
+    "body": "Due to high memory utilization on shard-03, we will migrate 500 hash slots to shard-07 tonight at 23:30. The operation uses redis-trib with a migration timeout of 60 seconds per slot. Expect a minor latency spike during the final key pointer updates. No data loss is anticipated."
+  },
+  {
+    "id": 37,
+    "title": "MongoDB Index Rebuild",
+    "body": "The user-profile collection requires a background index rebuild to fix fragmentation. Execute the compact command on secondary nodes first, then step down the primary. The script max-time-ms is set to 300000 to prevent locking. Contact the DBA on-call if replication lag exceeds 5 seconds."
+  },
+  {
+    "id": 38,
+    "title": "MySQL Deadlock Incident Post-Mortem",
+    "body": "Tuesday's migration script caused a 15-minute deadlock on the orders table. The batch size of 50,000 rows overwhelmed the InnoDB buffer pool. Future migrations must limit transactions to 1,000 rows with a 50ms sleep interval. Update all deployment runbooks accordingly by Friday."
+  },
+  {
+    "id": 39,
+    "title": "Cassandra Node Decommissioning",
+    "body": "Node dc2-worker-09 is being retired as part of the datacenter migration. Run nodetool decommission during off-peak hours starting Sunday at 01:00. Ensure the token ranges are fully streamed to adjacent nodes before terminating the EC2 instance. Monitor cluster CPU usage closely."
+  },
+  {
+    "id": 40,
+    "title": "Oracle to Aurora Migration Phase 1",
+    "body": "Phase 1 schema migration for the billing system starts on Thursday using AWS DMS. We will sync 450 tables with full-load and ongoing replication. Ensure security groups allow inbound traffic on port 1521 from the replication instance IP 10.0.4.50. Report any truncation errors immediately."
+  },
+  {
+    "id": 41,
+    "title": "Elasticsearch Index Rollover Policy",
+    "body": "We are implementing ILM policies for log indices next Monday. Indices will automatically rollover when reaching 50GB or 30 days of age, whichever comes first. The hot phase transitions to warm after 7 days, moving shards to cheaper storage nodes. Verify cluster health status before applying."
+  },
+  {
+    "id": 42,
+    "title": "DynamoDB Table Provisioning Change",
+    "body": "To prepare for the end-of-year flash sale, we are migrating the cart table from provisioned capacity to on-demand mode. The switch happens on Wednesday at 14:00 UTC with zero downtime expected. Read and write capacity limits will auto-scale up to 40,000 units. Review CloudWatch alarms post-switch."
+  },
+  {
+    "id": 43,
+    "title": "Snowflake Warehouse Resize",
+    "body": "The nightly reporting ETL warehouse is scaling up from Medium to X-Large on Friday night. This change reduces run time from 4 hours to under 45 minutes. The ALTER WAREHOUSE command executes at 01:00 UTC sharp. Remember to suspend the warehouse manually if the script fails."
+  },
+  {
+    "id": 44,
+    "title": "Database Connection Pool Tuning",
+    "body": "Following the connection exhaustion error last week, we are updating the HikariCP settings. Maximum pool size is now capped at 50 connections per microservice instance. Connection timeout is reduced to 3000ms to fail fast. Deploy these configuration changes in the staging environment first."
+  },
+  {
+    "id": 45,
+    "title": "PostgreSQL High CPU Alert Thresholds",
+    "body": "Starting October 1st, the PagerDuty alert threshold for PostgreSQL CPU utilization will change. An incident will trigger if average CPU usage exceeds 85% for 15 consecutive minutes on primary nodes. Previously, this limit was set at 90% for 20 minutes. Please adjust your local monitoring dashboards and review any runaway queries before the enforcement date."
+  },
+  {
+    "id": 46,
+    "title": "Midnight Replication Lag Spike SOP",
+    "body": "If secondary replica lag exceeds 500MB between 00:00 and 04:00 UTC, do not immediately failover. First, check the maintenance window calendar to see if an analytical batch job is running. If replication catches up within 30 minutes, resolve the alert as a false positive. Otherwise, escalate to the on-call DBA via Slack."
+  },
+  {
+    "id": 47,
+    "title": "Redis Memory Eviction Warning",
+    "body": "Our caching cluster hit 80% maxmemory utilization yesterday afternoon. To prevent unexpected key evictions, we are scaling the memory limit from 16GB to 32GB tonight at 02:00 UTC. The infrastructure team configured a Grafana warning webhook at 75 capacity. Verify that your application tier handles cache misses gracefully during the brief restart."
+  },
+  {
+    "id": 48,
+    "title": "Monthly PagerDuty On-Call Rotation",
+    "body": "The database team on-call rotation shifts every Monday at 09:00 local time. Ensure your primary and secondary phone numbers are updated in PagerDuty by Friday EOD. Acknowledge any critical database alerts within 5 minutes of receipt. If an unacknowledged page escalates, the secondary responder will step in and log a review ticket."
+  },
+  {
+    "id": 49,
+    "title": "Disk Space Critical Runbook",
+    "body": "When volume utilization on /var/lib/mysql crosses 90%, automated scripts will truncate binlogs older than 48 hours. If disk usage remains above 90% after truncation, a Sev-1 ticket is generated automatically. Immediately run the archival script located at /opt/dba/scripts/purge_audit_logs.sh to reclaim space. Contact the storage lead if usage exceeds 95%."
+  },
+  {
+    "id": 50,
+    "title": "Connection Pool Exhaustion Incidents",
+    "body": "We recorded three connection pool exhaustion events on the customer database last week. The max_connections limit is currently set to 500, but idle connections are lingering for over 30 minutes. We are deploying a connection timeout patch tomorrow at 01:00 UTC to drop idle sessions. Monitor the database-connections dashboard for sudden drop-offs."
+  },
+  {
+    "id": 51,
+    "title": "Prometheus Exporter Health Checks",
+    "body": "All custom database Prometheus exporters must report heartbeat metrics every 15 seconds. If an exporter misses four consecutive scrapes, Prometheus flags the target as down and pages the on-call engineer. Verify that firewall rules allow traffic on port 9100 for any newly provisioned database instances. Check local logs at /var/log/node_exporter.log if metrics are missing."
+  },
+  {
+    "id": 52,
+    "title": "Query Latency SLA Breaches",
+    "body": "The SLA for transactional read queries is 50 milliseconds at the 95th percentile. Any query taking longer than 500 milliseconds is automatically logged to the slow_query_log table. Review this table every Tuesday morning and create optimization tickets for the top five offending queries. Persistent SLA breaches require a formal post-mortem with engineering."
+  },
+  {
+    "id": 53,
+    "title": "Backup Verification Failure Protocol",
+    "body": "Daily automated backup verification runs at 03:00 UTC in the staging environment. If a restore test fails, the backup system sends an urgent email to dba-alerts@internal.corp. Do not ignore these notifications; verify the checksums of the remote object storage bucket immediately. Manual restore drills must be performed if verification fails twice in a row."
+  },
+  {
+    "id": 54,
+    "title": "Deadlock Spike Investigation Policy",
+    "body": "A sudden spike of more than 10 deadlocks per hour will trigger a warning notification in the #db-ops channel. When alerted, pull the deadlock graph from the information_schema to identify conflicting transactions. Document the offending application service and notify their tech lead by the end of the shift. Frequent deadlocks require schema refactoring."
+  },
+  {
+    "id": 55,
+    "title": "P1 Incident Post-Mortem: Replica Lag Spike",
+    "body": "At 03:14 UTC, primary database CPU reached 99%, causing read-replica lag to exceed 4,200 seconds. The on-call engineer identified a runaway analytical query lacking an index on the 'orders' table. We terminated the PID at 03:28 UTC and applied a temporary statement timeout of 5000ms. To prevent recurrence, all ad-hoc reporting must now route to the analytics replica."
+  },
+  {
+    "id": 56,
+    "title": "Connection Pool Exhaustion RCA",
+    "body": "On Tuesday at 14:22 UTC, the auth service threw HTTP 500s due to DB connection pool exhaustion. Max connections were capped at 250, but spiked to 251 due to a leaked connection bug in the v2.1 auth deploy. We immediately scaled max_connections to 400 and rolled back the deployment. A patch was merged by 15:05 UTC adding proper try/finally block disposal."
+  },
+  {
+    "id": 57,
+    "title": "Deadlock Spike on Checkout Table",
+    "body": "Between 19:40 and 20:05 UTC, transaction throughput dropped by 45% due to deadlocks on the 'inventory_locks' table. Root cause analysis revealed out-of-order locking in the updated payment gateway microservice. The development team refactored the code to enforce alphabetical row-locking order. Load testing with 500 concurrent users confirmed zero deadlocks post-fix."
+  },
+  {
+    "id": 58,
+    "title": "Unplanned Failover Event Log",
+    "body": "Primary node db-core-01 experienced an unrecoverable kernel panic at 11:02 UTC today. Automated DNS and storage failover to db-core-02 completed successfully within 45 seconds. Read traffic remained unaffected, but write operations dropped for 12 seconds during promotion. Hardware diagnostics indicate failing RAM; the instance has been quarantined for RMA."
+  },
+  {
+    "id": 59,
+    "title": "Storage Capacity Alert: /var/lib/mysql",
+    "body": "Disk utilization on db-writer-03 breached the 90% threshold at 08:30 UTC, triggering a high-priority pager. Investigation revealed that the binary log retention period was misconfigured to 14 days instead of 3. We manually purged binlogs older than 72 hours, recovering 450 GB of free space. Automated alerts are now adjusted to warn at 80% capacity."
+  },
+  {
+    "id": 60,
+    "title": "Slow Query Incident Report",
+    "body": "A sudden spike in latency at 22:15 UTC impacted the user profile service, pushing p99 latency to 3.2 seconds. Query profiling isolated a newly deployed join missing a foreign key index. We created a concurrent index ('idx_users_org_created') at 22:40 UTC without locking the table. Latency immediately returned to the baseline of 45ms."
+  },
+  {
+    "id": 61,
+    "title": "Memory Leak in Database Proxy",
+    "body": "At 05:00 UTC, the connection proxy daemon crashed due to an Out-Of-Memory error, dropping 1,200 active sessions. Memory usage had grown linearly from 2GB to 16GB over 48 hours. We restarted the service with a memory limit cap of 8GB and enabled aggressive connection recycling. The upstream vendor has provided a hotfix (v4.1.2) which we will stage tonight."
+  },
+  {
+    "id": 62,
+    "title": "Corrupted Index Recovery Procedure",
+    "body": "During routine maintenance at 01:15 UTC, checksum verification failed on index 'idx_trans_amt'. The corruption was isolated to a single B-tree page following an abrupt hypervisor restart. We executed 'REPAIR TABLE transactions QUICK' which successfully rebuilt the index in 182 seconds. The storage team is investigating the underlying SAN latency spikes."
+  },
+  {
+    "id": 63,
+    "title": "Accidental Data Deletion Post-Mortem",
+    "body": "An engineer accidentally executed an unconstrained DELETE statement on the 'staging_audit' table at 16:10 UTC. Because this environment lacks binlog retention, we restored the table from the 14:00 UTC point-in-time snapshot to an isolated port. Validated rows were then safely merged back into production by 17:45 UTC. Write permissions on staging have been restricted."
+  },
+  {
+    "id": 64,
+    "title": "SSL Certificate Expiration Incident",
+    "body": "Database TLS connectivity failed abruptly at 12:00 UTC, rejecting inbound client traffic with handshake errors. The internal CA certificate for client authentication expired after 90 days. We generated a new x509 cert and distributed it to application pools via Secrets Manager by 12:22 UTC. Monitoring has been updated to alert 30 days prior to certificate expiration."
+  },
+  {
+    "id": 65,
+    "title": "Standard Monthly Maintenance Window",
+    "body": "All production database patching must occur on the third Sunday of each month between 02:00 and 05:00 UTC. The DBA on call must notify the engineering channel thirty minutes prior to execution. Any patch requiring a reboot of the primary host must be pre-approved by the infrastructure lead. Rollback scripts must be verified and stored in the shared repository before the window opens."
+  },
+  {
+    "id": 66,
+    "title": "Emergency Security Patching Protocol",
+    "body": "Critical zero-day vulnerabilities bypass standard scheduling and require immediate intervention. The security team will page the secondary DBA via PagerDuty with the CVSS score and affected cluster list. Maintenance must begin within two hours of notification regardless of the time of day. Post-patch verification tests must be executed and logged in the incident ticket before closing."
+  },
+  {
+    "id": 67,
+    "title": "Staging Environment Refresh Schedule",
+    "body": "Staging databases are automatically patched every Tuesday at 01:00 UTC to mirror upcoming production updates. Automated regression tests run immediately following the patch cycle to catch compatibility issues early. If a failure occurs, the deployment pipeline halts and alerts the secondary on-call engineer. Manual overrides require a signed ticket from the QA lead."
+  },
+  {
+    "id": 68,
+    "title": "Pre-Patch Backup Verification",
+    "body": "Before any maintenance window begins, the assigned engineer must verify the latest full backup completed successfully within the last twelve hours. A manual snapshot of all transactional tablespaces is mandatory twenty minutes before patching starts. Retention policies dictate that these temporary snapshots must be purged forty-eight hours post-maintenance."
+  },
+  {
+    "id": 69,
+    "title": "Database Failover Procedure",
+    "body": "During major version upgrades, the primary replica must be gracefully demoted to avoid split-brain scenarios. Promote the secondary read-replica only after confirming replication lag is precisely zero bytes. Route application traffic through the load balancer switchboard while monitoring connection pools. Total downtime must not exceed the strict twelve-minute SLA limit."
+  },
+  {
+    "id": 70,
+    "title": "Post-Maintenance Health Checks",
+    "body": "Once patching concludes, the primary DBA must execute the health check script located in the automation repo. Verify that connection limits, buffer pool hit ratios, and disk I/O metrics return to baseline levels. Submit the final status report in the release channel no later than 05:30 UTC. Unresolved anomalies must be escalated to the architecture team immediately."
+  },
+  {
+    "id": 71,
+    "title": "Unscheduled Outage Communication",
+    "body": "If a patch causes unexpected service degradation, the responding engineer has a five-minute window to initiate rollback procedures. Update the status page with a draft incident message before attempting secondary troubleshooting steps. Schedule a mandatory blameless post-mortem meeting within forty-eight hours of resolution. All logs and core dumps must be archived for analysis."
+  },
+  {
+    "id": 72,
+    "title": "Kernel Update Restrictions",
+    "body": "Operating system kernel updates on database hosts are strictly restricted to quarterly maintenance blocks. Live-patching utilities should be utilized whenever possible to avoid unnecessary database service restarts. If a full reboot is unavoidable, coordinate with the network operations center to reroute internal traffic safely. Document all kernel versions in the hardware inventory asset tracker."
+  },
+  {
+    "id": 73,
+    "title": "Maintenance Window Freeze Periods",
+    "body": "All database patching and schema modifications are strictly frozen during the annual peak retail shopping season. The freeze begins on November 1st and concludes on January 2nd at midnight. Emergency hotfixes require explicit written sign-off from both the VP of Engineering and the Director of Operations. Routine maintenance resumes on the first standard weekend of January."
+  },
+  {
+    "id": 74,
+    "title": "Deprecation of Legacy Instances",
+    "body": "Databases running versions older than the minimum supported baseline will not receive standard security patches. Owners of flagged legacy instances will receive a thirty-day migration notice via email. Unmigrated databases will be automatically isolated from the core network when the deadline passes. Direct any migration inquiries to the database architecture team."
+  },
+  {
+    "id": 75,
+    "title": "Slow Query Alert: Checkout Service",
+    "body": "The cart retrieval query on Node-04 exceeded the 500ms threshold, averaging 1.4s during peak traffic. Investigation revealed a missing index on the user_sessions table for the session_token column. DBA team needs to apply the covering index before the Friday deployment. Temporary cache mitigation is currently active."
+  },
+  {
+    "id": 76,
+    "title": "Index Maintenance Protocol",
+    "body": "Weekly fragmentation analysis shows index bloat exceeding 30% on the core transactions table. Run the REINDEX CONCURRENTLY command during the 02:00 UTC maintenance window to avoid locking write operations. Verify statistics are updated via ANALYZE immediately afterward to restore optimal execution plans."
+  },
+  {
+    "id": 77,
+    "title": "Post-Mortem: Report Generation Timeout",
+    "body": "The monthly billing aggregate query timed out after 30 minutes, exhausting available worker memory. The execution plan showed a sequential scan across 45 million rows without proper partitioning. We must rewrite this query to use the monthly date-partitioned range tables by tomorrow morning."
+  },
+  {
+    "id": 78,
+    "title": "Execution Plan Review: User Search",
+    "body": "Recent changes to the user search endpoint caused CPU utilization to spike to 92% on primary replicas. The fuzzy matching LIKE operator '%term%' forces full table scans on unindexed columns. Replace this mechanism with the pg_trgm extension and a GIN index to bring execution times below 50ms."
+  },
+  {
+    "id": 79,
+    "title": "Connection Pooler Thresholds",
+    "body": "PgBouncer logs indicate frequent queue saturation during the morning batch processing window. Increase max_client_conn from 1000 to 1500 and adjust default_pool_size to 50 on the analytics user. Monitor memory usage closely to prevent swap thrashing on the database host."
+  },
+  {
+    "id": 80,
+    "title": "Unused Index Cleanup",
+    "body": "Storage audits identified 14 redundant indexes across the inventory database consuming 40GB of SSD space. Run the pg_stat_user_indexes query to confirm zero scans over the last 90 days. Drop these indexes in batches of three during the next off-peak window to reduce write amplification."
+  },
+  {
+    "id": 81,
+    "title": "Query Timeout Adjustment",
+    "body": "To prevent runaway reporting queries from locking critical row resources, statement_timeout will be globally reduced from 60 seconds to 15 seconds. Application teams must refactor long-running dashboard queries into asynchronous background jobs. Exceptions require explicit DBA approval and caching."
+  },
+  {
+    "id": 82,
+    "title": "Partition Pruning Verification",
+    "body": "The audit log archival process is currently scanning historical partitions due to implicit type casting in the WHERE clause. Ensure date parameters are explicitly passed as timestamp types rather than strings. This fix will enable partition pruning and reduce I/O wait times by 80%."
+  },
+  {
+    "id": 83,
+    "title": "Dead Tuple Vacuum Tuning",
+    "body": "High update volumes on the inventory_locks table caused autovacuum to fall behind, leading to severe table bloat. Lower autovacuum_vacuum_scale_factor to 0.05 and raise max_parallel_workers to 4 for this specific relation. Monitor the system for the next 24 hours to ensure space reclamation."
+  },
+  {
+    "id": 84,
+    "title": "Read Replica Load Balancing",
+    "body": "Analytics queries are currently hitting Replica-02 directly, causing replication lag to exceed 5 seconds. Route all read-only reporting traffic through the HAProxy load balancer pool instead of hardcoding replica endpoints. Verify health checks are configured with a 3-second timeout."
+  },
+  {
+    "id": 85,
+    "title": "Customer PII Purge Policy",
+    "body": "All inactive customer records in the primary PostgreSQL cluster must be purged after 730 days of inactivity. The automated cron job runs daily at 02:00 UTC and flags rows for deletion. Database engineers must verify the deletion logs in Datadog by 08:00 UTC. Any exceptions require written approval from the Chief Information Security Officer."
+  },
+  {
+    "id": 86,
+    "title": "Billing Logs Cold Storage Tiering",
+    "body": "Raw JSON billing logs older than 90 days need to be moved from high-performance SSD storage to AWS S3 Glacier. Run the migration script located in the internal ops repository on the first Sunday of every month. Compression must be applied using gzip level 6 to reduce egress costs. Verify checksums match before dropping the source tables."
+  },
+  {
+    "id": 87,
+    "title": "Audit Trail Retention Mandate",
+    "body": "Financial transaction audit trails must be retained for exactly seven years to comply with regulatory standards. These records are partitioned by month and stored in a dedicated read-only MySQL instance. No user, including root administrators, has permission to execute drop or truncate commands on these tables. Quarterly compliance audits will inspect the partition checksums."
+  },
+  {
+    "id": 88,
+    "title": "Temporary Staging Table Cleanup",
+    "body": "Staging databases used for ETL pipelines accumulate stale data and must be cleaned weekly. Any table with the prefix 'stage_tmp_' older than 72 hours will be dropped automatically every Saturday at midnight. Developers requiring longer persistence must move their datasets to their assigned schema. Automated alerts will fire if staging disk usage exceeds 85 capacity."
+  },
+  {
+    "id": 89,
+    "title": "Chat Message Archive Protocol",
+    "body": "Internal support chat transcripts are archived to an encrypted Elasticsearch cluster after 180 days. The data pipeline batches records in increments of 5000 documents to avoid memory spikes on the broker. Archived indices are set to read-only mode immediately after ingestion completes. Queries against these historical logs must use dedicated follower nodes."
+  },
+  {
+    "id": 90,
+    "title": "Failed Login Attempt Log Rotation",
+    "body": "Security event logs capturing failed authentication attempts are retained for 30 days in the hot tier. After this window, Fluentd ships the compressed logs to long-term cold storage buckets. The retention script enforces a strict deletion policy on day 31 to maintain compliance. The security operations team must be notified if log ingestion drops below 99."
+  },
+  {
+    "id": 91,
+    "title": "Automated Backup Snapshot Lifecycle",
+    "body": "Daily database snapshots for production RDS instances are retained for a maximum of 35 days. Weekly snapshots taken on Sundays are kept for 12 weeks for disaster recovery purposes. Monthly snapshots taken on the first of the month are preserved for three years. The Terraform state file governs these retention tags and must not be altered manually."
+  },
+  {
+    "id": 92,
+    "title": "Deactivated Employee Data Offboarding",
+    "body": "When an employee leaves the company, their personal database workspace is frozen for 30 days. On day 31, an automated script exports the schema to a secure tarball and uploads it to an S3 vault. The original database schema is then permanently dropped from the development server. Access keys and credentials associated with the workspace are revoked instantly."
+  },
+  {
+    "id": 93,
+    "title": "IoT Sensor Metric Downsampling",
+    "body": "High-frequency IoT sensor metrics stored in TimescaleDB must be downsampled after 14 days. Raw second-by-second data is aggregated into 1-minute averages to save storage space. The continuous aggregate policy runs every night at 03:00 UTC with a chunk time interval of 1 day. Raw data older than 30 days is permanently purged from the hypertable."
+  },
+  {
+    "id": 94,
+    "title": "Marketing Campaign Lead Purge",
+    "body": "Unconverted marketing leads collected via landing page forms expire after 365 days of non-engagement. The marketing database team executes a parameterized SQL script on the first of each month to remove these records. Anonymized metrics like geographic region and referral source are retained for BI dashboards. Confirm execution success by checking the internal Slack channel."
+  },
+  {
+    "id": 95,
+    "title": "Audit Log Retention Update",
+    "body": "Starting October 1, production database audit logs will be retained in hot storage for 90 days, up from the previous 30-day limit. Logs older than 90 days must be archived to cold S3 buckets with Glacier lifecycle rules enabled. The Database Reliability Engineering team must verify bucket replication scripts by Friday at 17:00 UTC."
+  },
+  {
+    "id": 96,
+    "title": "Privileged Access Review",
+    "body": "All database administrator accounts require a quarterly access review to comply with SOC2 controls. Team leads must export active IAM role lists from the central vault and cross-reference them against current employee rosters. Submit signed compliance verification forms to the security portal no later than November 15."
+  },
+  {
+    "id": 97,
+    "title": "Failed Login Alert Threshold",
+    "body": "We updated the SIEM alert thresholds for database authentication failures to reduce noise while catching brute-force attacks. An automated incident ticket will now trigger if any single user account records 10 failed login attempts within a 5-minute window. On-call engineers must acknowledge these pages within 15 minutes."
+  },
+  {
+    "id": 98,
+    "title": "Query Log Masking Policy",
+    "body": "To prevent accidental PII exposure, all query text logging must utilize regex masking for credit card and social security numbers. Database administrators should apply the updated parameter group settings to all staging clusters by Tuesday morning. Verify masking functionality using the test script in the internal wiki."
+  },
+  {
+    "id": 99,
+    "title": "High-Risk Operation Logging",
+    "body": "Executing DROP, TRUNCATE, or ALTER TABLE commands on production schemas now requires mandatory session tagging. Engineers must set the application_name variable to include their corporate ticket ID before running schema migrations. The audit daemon will automatically flag untagged DDL statements for management review."
+  },
+  {
+    "id": 100,
+    "title": "Database Firewall Rule Sync",
+    "body": "Automated scripts now sync database firewall white-lists with our corporate VPN subnets every night at midnight. Any manual IP whitelisting requests must be submitted through the ticketing system and expire automatically after 72 hours. Check the #db-security Slack channel for daily sync failure reports."
+  },
+  {
+    "id": 101,
+    "title": "Log Forwarding Failure Protocol",
+    "body": "If the local log shipper on primary database nodes loses connection to the SIEM aggregator for more than 10 minutes, local ring buffers will activate. These buffers hold up to 2GB of compressed logs before overwriting oldest entries. Engineers must investigate disk pressure alerts on /var/log/pg_audit immediately."
+  },
+  {
+    "id": 102,
+    "title": "Encryption Key Rotation Schedule",
+    "body": "Database transparent data encryption keys must be rotated every 180 days according to internal compliance standards. The next scheduled rotation for the customer data cluster is set for Sunday at 02:00 local time. The on-call DBA must monitor the cluster error logs for decryption warnings during the switchover."
+  },
+  {
+    "id": 103,
+    "title": "ReadOnly Audit Role Provisioning",
+    "body": "External auditors require read-only access to our PostgreSQL audit tables for the upcoming annual assessment. Provision the temporary 'sec_auditor' role with SELECT privileges strictly limited to the 'audit_logs' schema. Revoke all credentials promptly on the final business day of the audit window."
+  },
+  {
+    "id": 104,
+    "title": "Storage Monitoring for Audit Tables",
+    "body": "Rapidly growing audit tables have caused unexpected disk fill events on our analytics database cluster. We have established a new monitoring rule that pages the DBA team whenever the audit schema exceeds 85% of allocated volume. Clean up partitions older than 180 days during the next maintenance window."
+  },
+  {
+    "id": 105,
+    "title": "Emergency DDL Policy",
+    "body": "All emergency database schema changes require prior approval from the on-call lead. Submit the ticket via PagerDuty and attach the rollback script before executing any ALTER statements. Within two hours of resolution, update the master change log and notify the SRE channel. Unauthorized production DDL modifications will trigger an automatic security audit."
+  },
+  {
+    "id": 106,
+    "title": "Weekly Maintenance Window",
+    "body": "Routine database index rebuilds and minor version patches are restricted to Sundays between 02:00 and 04:00 UTC. Engineers must verify that replica lag is under 500ms before initiating any maintenance tasks. If the process exceeds the 120-minute limit, abort immediately and notify the engineering director. All affected microservices must be placed in maintenance mode beforehand."
+  },
+  {
+    "id": 107,
+    "title": "Staging Environment Refresh",
+    "body": "The staging database must be refreshed every Friday at 23:00 UTC using the latest anonymized production snapshot. The automated script will mask PII data using the standard vault policy rules. Verify row counts match the source system within a 1% margin before handing the environment back to QA. Any discrepancies must be logged in Jira under the DB-ops project."
+  },
+  {
+    "id": 108,
+    "title": "Index Creation Threshold",
+    "body": "Creating new indexes on tables exceeding 50 million rows requires running the command with the CONCURRENTLY parameter. Do not schedule these operations during peak traffic hours between 12:00 and 20:00 UTC. Monitor lock contention closely via Datadog during the build phase. If CPU utilization spikes above 85 percent, terminate the transaction immediately."
+  },
+  {
+    "id": 109,
+    "title": "Config Change Freeze",
+    "body": "A strict configuration change freeze is enforced during the final 48 hours of every fiscal month. Only critical security patches vetted by the architecture review board are exempt from this rule. Submit requests for exemptions via email at least 24 hours prior to deployment. Normal change management procedures resume on the first business day of the new month."
+  },
+  {
+    "id": 110,
+    "title": "User Permission Revocation",
+    "body": "Database access credentials for contractors expire automatically after 30 days of inactivity. To request an extension, managers must submit a ticket with renewed compliance training certificates attached. The DBA team will process these requests every Tuesday at 10:00 UTC. Orphaned roles without active owners will be dropped permanently after a 7-day grace period."
+  },
+  {
+    "id": 111,
+    "title": "Replication Lag Protocol",
+    "body": "If read-replica lag exceeds 10 seconds for more than 15 consecutive minutes, pause all non-essential batch jobs. The primary database administrator must investigate network throughput and slow query logs immediately. Send an update to the infrastructure Slack channel every 10 minutes until replication catches up. Document the root cause in the post-mortem template within 24 hours."
+  },
+  {
+    "id": 112,
+    "title": "Data Migration Checklist",
+    "body": "Before running any data migration script, test the execution plan on the UAT database cluster. Ensure batch sizes are capped at 5000 rows per transaction to prevent transaction log exhaustion. Take a manual point-in-time snapshot of the target database 10 minutes prior to deployment. Keep the rollback script ready in the active terminal window throughout the entire migration."
+  },
+  {
+    "id": 113,
+    "title": "Backup Verification Routine",
+    "body": "Automated daily backups must be restored to an isolated test instance every Wednesday at midnight. The validation script checks data integrity and outputs a verification report to the shared S3 bucket. If the verification fails, the system will page the primary DBA on duty automatically. A monthly compliance summary is generated and sent to the security team on the first of each month."
+  },
+  {
+    "id": 114,
+    "title": "Query Optimization Review",
+    "body": "Submit slow query optimization requests through the internal portal with an attached EXPLAIN ANALYZE output. The DBA team reviews submissions every Monday and Thursday at 14:00 UTC. Queries causing table scans on tables with over 100k rows will be blocked at the proxy layer if unaddressed. Always include expected execution frequency and peak load metrics in the ticket description."
+  },
+  {
+    "id": 115,
+    "title": "Daily Backup Verification",
+    "body": "At 0200 UTC daily, the automated maintenance script verifies PostgreSQL checksums on db-primary-01. Any corruption flags immediate pages to the on-call database engineer via PagerDuty. Logs are archived to S3 with a strict 30-day retention policy. Engineers must acknowledge alerts within 15 minutes."
+  },
+  {
+    "id": 116,
+    "title": "Quarterly DR Failover Drill",
+    "body": "The database team will execute a full regional failover drill this Saturday at 0100 UTC. We will promote the us-west-2 replica to primary and reroute application traffic via Route53. Total downtime must not exceed 120 seconds. Results will be audited against our RTO and RPO SLAs."
+  },
+  {
+    "id": 117,
+    "title": "Point-in-Time Recovery Limit",
+    "body": "Continuous WAL archiving allows PITR for any second within the past 14 days. Restores must be performed on isolated staging instances with at least 500GB of free SSD storage. The target recovery timestamp must use UTC to avoid timezone discrepancies during execution."
+  },
+  {
+    "id": 118,
+    "title": "Ransomware Offline Snapshot Protocol",
+    "body": "Every Sunday at midnight, an immutable snapshot of the production MySQL cluster is copied to an isolated AWS account. Access keys require dual authorization from the Lead DBA and CTO. These air-gapped backups are tested for integrity on the first Tuesday of each month."
+  },
+  {
+    "id": 119,
+    "title": "Database Corruption Response SOP",
+    "body": "If index corruption is detected, immediately halt writes by switching the affected database to read-only mode. Run REINDEX CONCURRENTLY to minimize user impact during peak business hours. If query errors persist, escalate to the senior infrastructure team and prepare a WAL replay."
+  },
+  {
+    "id": 120,
+    "title": "Cross-Region Replication Latency Alert",
+    "body": "Standard replication lag between us-east-1 and eu-central-1 should remain under 500 milliseconds. If the lag exceeds 5000ms for more than 10 consecutive minutes, the alert triggers an automatic investigation ticket. Network bandwidth throttling must be verified before restarting the replication thread."
+  },
+  {
+    "id": 121,
+    "title": "Emergency Maintenance Window",
+    "body": "Emergency patching of the primary Redis cache cluster is scheduled for 0300 UTC Sunday. Expect a maximum write interruption of 45 seconds while persistence files load. Junior DBAs must follow the runbook strictly and report completion in the #db-ops Slack channel."
+  },
+  {
+    "id": 122,
+    "title": "Post-Mortem Action Item Tracker",
+    "body": "All action items derived from disaster recovery post-mortems must be resolved within 14 calendar days. The database reliability engineer is responsible for updating Jira epics weekly. Unresolved security vulnerabilities will block subsequent production deployment pipelines."
+  },
+  {
+    "id": 123,
+    "title": "Credentials Rotation After Incident",
+    "body": "Following any major failover event, all database service account passwords and IAM roles must be rotated within 4 hours. Use the vault CLI tool to distribute new secrets to dependent microservices. Old credentials are automatically revoked after a 30-minute grace period."
+  },
+  {
+    "id": 124,
+    "title": "Decommissioning Staging Snapshots",
+    "body": "Staging database snapshots older than 7 days will be automatically purged by our cleanup cron job every Friday at 2200 UTC. Engineers requiring extended retention for long-running tests must apply an explicit retention tag. Untagged volumes will not be recoverable once deleted."
+  },
+  {
+    "id": 125,
+    "title": "Q3 Cluster Storage Warning",
+    "body": "Production cluster 04 hit 82% disk utilization at 03:00 UTC due to unpartitioned log tables. Current growth is 45GB per week, exceeding our previous 30GB model. We must archive historical data older than 90 days by Friday. Failure to act will result in storage exhaustion before the end of Q3."
+  },
+  {
+    "id": 126,
+    "title": "IOPS Bottleneck on Analytics DB",
+    "body": "The primary analytics instance experienced IOPS throttling between 14:00 and 16:00 yesterday. Read-heavy reporting queries saturated our current 5,000 IOPS provisioned limit. We are migrating to gp3 volumes provisioned at 12,000 IOPS during tonight's maintenance window."
+  },
+  {
+    "id": 127,
+    "title": "Connection Pool Exhaustion Post-Launch",
+    "body": "Following yesterday's marketing push, the user DB hit its maximum connection limit of 500 at 11:15 AM. API threads blocked for up to 45 seconds waiting for available sockets. We are increasing max_connections to 800 and enabling PgBouncer connection pooling."
+  },
+  {
+    "id": 128,
+    "title": "Quarterly Growth Projections for User Data",
+    "body": "Active user accounts grew by 35% this quarter, pushing total database size to 4.2TB. If acquisition rates hold steady, we will breach the 6TB hardware ceiling by November. Procurement needs to order two additional 2TB NVMe drives by next Tuesday."
+  },
+  {
+    "id": 129,
+    "title": "Replication Lag Alert Thresholds",
+    "body": "Read replica 02 lagged behind the primary by 14 minutes during last night's batch inserts. This violates our SLA of keeping replication delay under 60 seconds. We are splitting the large cron job into hourly chunks to reduce peak network strain."
+  },
+  {
+    "id": 130,
+    "title": "Memory Allocation Review for Redis Cache",
+    "body": "Our main session Redis cache reached its 64GB memory limit, causing volatile key eviction spikes. Cache hit ratio dropped from 94% to 78%, increasing load on PostgreSQL by 22%. We are upgrading the node tier to memory-optimized r6g.2xlarge on Thursday."
+  },
+  {
+    "id": 131,
+    "title": "CPU Spikes During Nightly ETL",
+    "body": "CPU utilization on the reporting replica pinned at 98% for three hours during the 01:00 ETL run. The unindexed aggregation queries are starving background maintenance tasks. The database team will add covering indexes for table `orders_fact` before tomorrow."
+  },
+  {
+    "id": 132,
+    "title": "Audit Log Retention and Disk Impact",
+    "body": "Regulatory compliance requires retaining database audit logs for 365 days. These logs currently consume 1.8TB of primary storage and slow down routine backups. Next week, we will offload all logs older than 30 days to cold S3 Glacier storage."
+  },
+  {
+    "id": 133,
+    "title": "Load Testing Results for Black Friday",
+    "body": "Synthetic load tests simulating 10,000 concurrent checkouts caused transaction response times to degrade past 2.5 seconds. The bottleneck is lock contention on the inventory decrement function. We must refactor the PL/pgSQL function to use row-level locking."
+  },
+  {
+    "id": 134,
+    "title": "Backup Window Expansion Notice",
+    "body": "Daily full backups of the core database now take 3 hours and 45 minutes, risking overlap with business hours. Network throughput is capped at 1 Gbps on the backup interface. We are upgrading the switch port to 10 Gbps and shifting the schedule to 02:00."
+  },
+  {
+    "id": 135,
+    "title": "Database Team Onboarding Overview",
+    "body": "Welcome to the database engineering team. Your first week focuses on environment setup and reading our core architecture docs. You will be assigned a mentor on day one to guide your initial pull requests. Please complete the mandatory security compliance module within 48 hours."
+  },
+  {
+    "id": 136,
+    "title": "VPN and Bastion Access Setup",
+    "body": "All database access requires our enterprise VPN and an active SSH key. Submit a ticket to IT for your bastion host credentials after signing the security agreement. You must configure multi-factor authentication using the company authenticator app before proceeding further."
+  },
+  {
+    "id": 137,
+    "title": "Local PostgreSQL Installation",
+    "body": "Developers must run PostgreSQL version 15 locally for initial testing. Use our internal Homebrew tap or the approved Docker compose file located in the core repo. Do not use default passwords; set a secure local password and document it in your password manager."
+  },
+  {
+    "id": 138,
+    "title": "Staging Environment Provisioning",
+    "body": "To request access to the staging database clusters, fill out the internal access form. Approvals are processed by the DBA team every Tuesday and Thursday morning. Staging credentials expire automatically after 90 days and must be renewed via the same portal."
+  },
+  {
+    "id": 139,
+    "title": "Query Review Guidelines",
+    "body": "All schema changes and complex queries must undergo peer review before hitting production. Submit your migration scripts via GitHub and tag at least two senior database engineers. Ensure your pull requests include execution plans and performance test results from staging."
+  },
+  {
+    "id": 140,
+    "title": "On-Call Shadowing Program",
+    "body": "New engineers must shadow the primary on-call rotation for at least two weeks before taking solo shifts. Join the daily morning standup at 9:30 AM to review overnight alerts and incident tickets. Document any recurring anomalies in the shared team runbook."
+  },
+  {
+    "id": 141,
+    "title": "Production Data Masking Policy",
+    "body": "Direct queries against production databases are strictly prohibited without a signed incident ticket. When debugging local issues, always use the anonymized staging data dumps provided in the secure S3 bucket. Never export PII to your local machine under any circumstances."
+  },
+  {
+    "id": 142,
+    "title": "Backup and Recovery Drill",
+    "body": "Every team member is required to participate in a quarterly disaster recovery simulation. You will be given a simulated data corruption scenario to resolve within a two-hour window. Follow the step-by-step procedures outlined in the disaster recovery wiki page."
+  },
+  {
+    "id": 143,
+    "title": "Database Monitoring Tools",
+    "body": "We use Datadog and Prometheus to monitor database performance, connection pools, and query latency. Log into the monitoring dashboard using your single sign-on credentials on day three. Set up custom alerts for CPU spikes exceeding 85 percent on your assigned clusters."
+  },
+  {
+    "id": 144,
+    "title": "Internal Slack Channels and Support",
+    "body": "Join our primary communication channels: #db-team-chat, #db-alerts, and #db-onboarding. For urgent infrastructure issues outside of business hours, page the on-call engineer via PagerDuty. Our weekly team sync is held every Wednesday at 2 PM in conference room B."
+  },
+  {
+    "id": 145,
+    "title": "Daily Dashboard Refresh Failure Protocol",
+    "body": "The executive sales dashboard failed to refresh at 06:00 UTC today due to a timeout in the Redshift cluster. On-call engineers must check the Airflow DAG 'sales_daily_sync' and restart the failed task manually. If execution exceeds 45 minutes, scale up the warehouse cluster size from 4 to 8 nodes. Notify the analytics lead on Slack once data is verified."
+  },
+  {
+    "id": 146,
+    "title": "Tableau Connection Pool Depletion",
+    "body": "We experienced a connection pool exhaustion on the primary PostgreSQL replica between 14:00 and 14:30. The Tableau server was hammering the database with 120 concurrent unoptimized queries. To prevent recurrence, reduce the max extract parallelism setting from 8 to 4 in the Tableau admin console. The database team will also apply a 30-second query timeout rule."
+  },
+  {
+    "id": 147,
+    "title": "New Finance Report Deployment Checklist",
+    "body": "Before deploying any financial reporting view to production, it must pass the automated dbt test suite. Submit a pull request to the central repository and tag the finance data architect for review. Ensure all monetary columns use the DECIMAL(18,4) data type to prevent rounding discrepancies. Merges are restricted to Tuesdays and Thursdays between 10:00 and 12:00."
+  },
+  {
+    "id": 148,
+    "title": "Monthly Metric Freeze Window",
+    "body": "To ensure accurate month-end financial reporting, all production database tables feeding the Looker reports will enter a strict read-only freeze. The freeze begins on the last calendar day at 23:00 and lasts until the 2nd of the month at 05:00. Any requested schema alterations during this 54-hour window require VP of Engineering approval."
+  },
+  {
+    "id": 149,
+    "title": "Orphaned Dashboard Cleanup Procedure",
+    "body": "We are purging unused PowerBI reports to optimize our semantic layer storage limits. Any dashboard that has registered zero views over the last 90 days will be archived to S3. Dataset owners will receive an automated warning email 7 days prior to deletion. Please export any critical custom measures before Friday at 17:00."
+  },
+  {
+    "id": 150,
+    "title": "Customer Support SLA Metric Discrepancy",
+    "body": "A formula error was discovered in the Zendesk-to-Snowflake data pipeline affecting first-response time calculations. The legacy SQL script truncated timestamps to the nearest hour instead of capturing exact seconds. Update the view 'v_support_sla_daily' using the migration script found in ticket #4921. Backfill the affected metrics for the past 14 days by Sunday midnight."
+  },
+  {
+    "id": 151,
+    "title": "Q3 Marketing Attribution Model Migration",
+    "body": "The marketing attribution dashboard is migrating from Google BigQuery to our internal Snowflake data warehouse. The cutover date is scheduled for next Wednesday at 01:00 EST with an expected downtime of 2 hours. Analysts must update their local BI connections to use the new DSN string 'snowflake_marketing_prod'. Reach out to the data engineering channel with any connectivity issues."
+  },
+  {
+    "id": 152,
+    "title": "High-Latency Alert on Operational Reporting DB",
+    "body": "Read latency on the primary operational reporting replica exceeded 1,200ms during the morning peak hours. This was caused by three unindexed queries hitting the customer transactions table. Developers are instructed to add a composite index on (customer_id, transaction_date) in the staging environment. Run the migration script by end of day to clear the Jira bottleneck."
+  },
+  {
+    "id": 153,
+    "title": "BI Tool User Access Review",
+    "body": "Quarterly access reviews for all enterprise reporting tools must be completed by the end of next week. Department managers are required to audit their team's read and write permissions in Looker and Tableau. Revoke access for any contractors whose projects ended prior to August 1st. Submit the signed compliance audit sheet to the security team via Jira."
+  },
+  {
+    "id": 154,
+    "title": "Ad-Hoc Report Request Guidelines",
+    "body": "All ad-hoc reporting requests requiring custom SQL extractions must now be submitted via the Data Service Desk portal. Requests must include the specific business justification and expected delivery date, with a minimum 3-business-day lead time. Direct Slack messages to database engineers for custom reports will no longer be accepted. Standard templates should be used whenever possible."
   }
 ]

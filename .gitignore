@@ -1,3 +1,9 @@
 .venv/
 .env
 __pycache__/
+data/index.json
+data/docs_mine.json
+data/sample.txt
+data/summaries.json
+data/tittles.csv
+list_models.py
