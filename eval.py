@@ -31,6 +31,8 @@ for case in cases:
     ids = top_doc_ids(case["question"])
     if ids[0] == case["doc_id"]:
         hit1 += 1
+    else:
+        print(f"NOT FIRST: {case['question']}\n  expected {case['doc_id']}, got {ids}")
     if case["doc_id"] in ids:
         hit3 += 1
     else:

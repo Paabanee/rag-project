@@ -53,15 +53,25 @@ python eval.py                # measure retrieval quality
 
 ## Evaluation
 
-`eval.py` checks, for each question in `data/eval_set.json`, whether the expected document appears in the top results.
+## Evaluation
+
+`eval.py` checks, for each question in `data/eval_set.json`, whether the expected document appears among the top 3 retrieved results.
 
 | Metric | Result |
 |---|---|
-| Questions | X |
-| Hit@1 | X% |
-| Hit@3 | X% |
+| Questions | 12 |
+| Hit@1 (right document ranked first) | 92% (11/12) |
+| Hit@3 (right document in the top 3) | 100% (12/12) |
 
-Notes: the documents were generated per topic, so several can answer the same question. Some misses are near-duplicates and not retrieval errors, so each miss was reviewed by hand.
+**Findings**
+- The one question where the expected document was not ranked first asked which columns a composite index should cover on the reporting replica. Three documents cover indexes on the reporting replica, and the one with the exact columns ranked second. It still reached the LLM, because the top 3 chunks are passed to it.
+- An earlier test question had a wrong label (its expected document did not contain the answer), so it was removed. Labels are reviewed by hand for every miss.
+
+**Limitations**
+- The set is small (12 questions), and the questions were written around distinctive details, so these scores are likely optimistic.
+- The documents are generated and neatly structured. Real, messier text will probably score lower.
+- Next: add harder, paraphrased and vague questions, then test a re-ranking step or hybrid (keyword + embedding) search and compare the scores.
+
 
 ## Files
 

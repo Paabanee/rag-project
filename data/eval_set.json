@@ -1,0 +1,14 @@
+[
+  {"question": "What setting did we lower to stop table bloat on the inventory locks table?", "doc_id": 83},
+  {"question": "Which command do we run to retire a Cassandra node during the datacenter move?", "doc_id": 39},
+  {"question": "How often do the transparent data encryption keys have to be rotated?", "doc_id": 102},
+  {"question": "Who has to sign off before someone can view unmasked personal data?", "doc_id": 19},
+  {"question": "How long do staging database credentials last before they need renewing?", "doc_id": 138},
+  {"question": "How much free tablespace is required before the 02:00 UTC batch window starts?", "doc_id": 25},
+  {"question": "After how many days are marketing leads that never converted removed?", "doc_id": 94},
+  {"question": "Why did the session cache put extra load on PostgreSQL?", "doc_id": 130},
+  {"question": "How long were writes unavailable when db-core-01 failed over?", "doc_id": 58},
+  {"question": "Which option must be used when building an index on a table with over 50 million rows?", "doc_id": 108},
+  {"question": "What is the largest number of rows allowed per transaction in a data migration?", "doc_id": 112},
+  {"question": "Which columns should the composite index cover to speed up slow reads on the reporting replica?", "doc_id": 152}
+]
